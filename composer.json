@@ -3,7 +3,8 @@
   "description": "PHP Flash is a lightweight library for managing message flash functionality in PHP applications. It allows you to easily display temporary messages, such as success messages, warnings, and error notifications, to enhance the user experience.",
   "type": "library",
   "require": {
-    "php": ">=7.4"
+    "php": ">=7.4",
+    "michel/michel-package-starter": "^1.0"
   },
   "license": "MIT",
   "authors": [

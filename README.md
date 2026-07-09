@@ -1,62 +1,86 @@
-# Michel PHP Flash
+# Michel Flash ⚡
 
-PHP Flash is a lightweight library for managing message flash functionality in PHP applications. It allows you to easily display temporary messages, such as success messages, warnings, and error notifications, to enhance the user experience.
+A simple, lightweight flash message manager for PHP.
 
-## Features
+Flash messages are temporary messages (like success, error, or warning notifications) that are stored in the session and automatically deleted after being read once.
 
-- Simple and intuitive message flash management.
-- Display success messages, warnings, and error notifications.
-- Automatic clearing of messages after retrieval.
+**It can be used as a standalone library in any PHP project, or natively integrated into the Michel Framework.**
 
-## Installation
+---
 
-To install PHP Flash, use [Composer](https://getcomposer.org/):
+## 1. Installation
+
+Install the package via Composer:
 
 ```bash
 composer require michel/flash
 ```
 
-## Usage
+---
 
-### Basic Usage
+## 2. Setup
+
+### Option A: Standalone PHP (Any Framework / Vanilla PHP)
+
+To use it outside of the Michel Framework, just instantiate the `Flash` class and pass it your session array reference (usually `$_SESSION`).
 
 ```php
+<?php
+session_start();
+
 use Michel\Flash\Flash;
 
-// Assuming you already have session_start() called in your script
 $flash = new Flash($_SESSION);
-
-// Set flash messages
-$flash->set('success', 'Operation completed successfully.');
-$flash->set('error', 'An error occurred.');
-// OR
-$flash->success('Operation completed successfully.');
-$flash->error('An error occurred.');
-
-// Get and display flash messages
-if ($message = $flash->get('success')) {
-    echo '<div class="success">' . $message . '</div>';
-}
-
-if ($message = $flash->get('error')) {
-    echo '<div class="error">' . $message . '</div>';
-}
 ```
 
-### Custom Flash Key
+### Option B: With Michel Framework
 
-By default, PHP Flash uses the key "__flash" in the session storage. You can use a custom key if needed:
+If you are using the Michel Framework, the package will auto-configure itself. Just add it to your `config/packages.php` file:
 
 ```php
-// Assuming you already have session_start() called in your script
-$customFlashKey = 'my_custom_flash_key';
-$flash = new Flash($_SESSION, $customFlashKey);
+<?php
+// config/packages.php
+return [
+    \Michel\Flash\MichelPackage\MichelFlashPackage::class => ['dev', 'prod'],
+];
+```
+*(If you use the `michel:setup` wizard, this is done automatically!)*
+
+The `Flash` service is now automatically registered in the Dependency Injection Container. You can inject it directly into any controller.
+
+---
+
+## 3. Usage
+
+The API is identical whether you use it standalone or via the framework.
+
+### Setting a Flash Message
+
+The library provides convenient shortcut methods for common message types:
+
+```php
+$flash->success('The post was created successfully!');
+$flash->error('Something went wrong.');
+$flash->warning('Please check your inputs.');
+$flash->info('Your profile was updated.');
 ```
 
-## Contribution
+You can also use a custom message type with the `set` method:
 
-Contributions are welcome! If you find any issues or have suggestions, please open an issue or submit a pull request.
+```php
+$flash->set('custom_type', 'This is a custom message');
+```
 
-## License
+### Retrieving Flash Messages
 
-PHP Flash is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+When you retrieve a message using `get()`, it is **automatically deleted** from the session. It returns the string message, or `null` if the message doesn't exist.
+
+```php
+$successMessage = $flash->get('success');
+
+if ($successMessage) {
+    echo "<div class='alert alert-success'>$successMessage</div>";
+}
+```
+
+Keep it simple! ✨
